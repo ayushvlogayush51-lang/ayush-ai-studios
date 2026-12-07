@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>AYUSH AI STUDIOS — Voice Meeting</title>
+<style>
+:root{color-scheme:dark;--bg:#09111f;--panel:#121f33;--line:#2a3d59;--text:#eef5ff;--muted:#a9bad1;--blue:#83b2ff;--green:#6ee0ad}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#142440,#080e18 70%);font:16px system-ui,sans-serif;color:var(--text)}
+main{max-width:760px;margin:auto;padding:16px}.head{display:flex;gap:12px;align-items:center;margin:10px 0 18px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#78adff,#b48aff);display:grid;place-items:center;color:#091426;font-weight:900;font-size:22px}h1{font-size:20px;margin:0}.sub{font-size:12px;color:var(--muted)}
+.card{background:#111d30;border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0}.team{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.person{background:#0d1727;border:1px solid var(--line);padding:10px;border-radius:12px}.person b{display:block}.person small{color:var(--muted)}
+.status{font-size:13px;color:#baf5d8;margin:5px 0 12px}.btn{border:0;border-radius:13px;padding:13px 15px;font-weight:800;background:var(--blue);color:#081426;font-size:15px}.btn.alt{background:#263a56;color:#f2f7ff}.btn.stop{background:#733e4b;color:white}.actions{display:flex;gap:8px;flex-wrap:wrap}.primary{width:100%;font-size:18px;padding:17px}.chat{height:36vh;min-height:230px;overflow:auto;display:flex;flex-direction:column;gap:9px}.bubble{padding:11px 13px;border-radius:13px;max-width:94%;line-height:1.45;white-space:pre-wrap}.ram{background:#203b62;align-self:flex-start}.staff{background:#283149;align-self:flex-start}.you{background:#20513e;align-self:flex-end}.who{font-size:11px;color:#c4d4e9;font-weight:800;margin-bottom:4px}.row{display:flex;gap:8px;margin-top:10px}.row input{min-width:0;flex:1;background:#091321;border:1px solid var(--line);border-radius:12px;padding:13px;color:white;font-size:15px}.note{font-size:12px;line-height:1.5;color:var(--muted)}.alert{background:#332a19;border-left:3px solid #e8b65b;padding:11px;border-radius:9px;color:#f6e5c4;font-size:12px;line-height:1.55}
+@media(max-width:430px){main{padding:12px}.team{grid-template-columns:1fr 1fr}.btn{padding:12px}}
+</style>
+</head>
+<body><main>
+<header class="head"><div class="logo">A</div><div><h1>AYUSH AI STUDIOS</h1><div class="sub">Voice Meeting Prototype · Mobile</div></div></header>
+<section class="card">
+ <div class="status" id="status">● मीटिंग शुरू करने के लिए तैयार</div>
+ <button class="btn primary" id="start">📞 START MEETING</button>
+ <div class="actions" style="margin-top:9px">
+  <button class="btn alt" id="mic">🎙️ बोलकर जवाब दें</button>
+  <button class="btn stop" id="stop">मीटिंग समाप्त करें</button>
+ </div>
+ <p class="note">START MEETING दबाने पर राम बोलेगा और फिर टीम के सदस्य अपनी-अपनी बारी से बोलेंगे। यह अभी आवाज़ वाला डेमो है।</p>
+</section>
+<section class="card"><b>आपकी टीम</b><div class="team" style="margin-top:10px">
+<div class="person"><b>🔵 राम</b><small>CEO · मैनेजर</small></div>
+<div class="person"><b>🟢 अर्जुन</b><small>ट्रेंड रिसर्च</small></div>
+<div class="person"><b>🟡 मोहन</b><small>वीडियो विश्लेषण</small></div>
+<div class="person"><b>🟣 विवेक</b><small>फैक्ट चेकिंग</small></div>
+<div class="person"><b>🟠 करण</b><small>स्क्रिप्ट और Flow</small></div>
+</div></section>
+<section class="card"><b>मीटिंग बातचीत</b><div class="chat" id="chat" aria-live="polite"></div>
+<div class="row"><input id="message" placeholder="यहाँ लिखें या माइक से बोलें…"><button class="btn" id="send">भेजें</button></div>
+</section>
+<div class="alert"><b>जरूरी जानकारी:</b> यह अभी कॉल-जैसा आवाज़ी प्रोटोटाइप है, पाँच असली AI मॉडल नहीं। टीम की आवाज़ें ब्राउज़र के text-to-speech से डेमो संवाद बोलती हैं। असली AI जवाब, इंटरनेट रिसर्च और वास्तविक आपसी संदेश जोड़ने के लिए सुरक्षित ऑनलाइन सर्वर/API चाहिए। माइक की speech recognition अक्सर HTTPS वेबसाइट पर ही ठीक चलती है; डाउनलोड की गई content:// फाइल में Chrome इसे रोक सकता है।</div>
+<p class="note">अगर माइक बटन काम न करे, तो फिलहाल कीबोर्ड के माइक से बोलकर टेक्स्ट भेजें। आवाज़ सुनने के लिए मीडिया वॉल्यूम बढ़ाएँ।</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), chat=$('chat');let stopped=false,meeting=false,voices=[];
+function loadVoices(){voices=speechSynthesis.getVoices()} if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function add(name,text,kind='staff'){const b=document.createElement('div');b.className='bubble '+kind;const w=document.createElement('div');w.className='who';w.textContent=name;const t=document.createElement('div');t.textContent=text;b.append(w,t);chat.append(b);chat.scrollTop=chat.scrollHeight}
+function say(name,text,kind='staff',pitch=1,rate=0.96){return new Promise(resolve=>{if(stopped||!('speechSynthesis'in window)){resolve();return}add(name,text,kind);const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.pitch=pitch;u.rate=rate;const hindi=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('hi'));if(hindi.length){u.voice=hindi[Math.min(Math.floor((pitch-0.8)*5),hindi.length-1)]}u.onend=resolve;u.onerror=resolve;speechSynthesis.speak(u)})}
+async function startMeeting(){stopped=false;meeting=true;$('status').textContent='● मीटिंग चल रही है';$('start').disabled=true;chat.innerHTML='';await say('राम · मैनेजर','नमस्ते! AYUSH AI STUDIOS की मीटिंग शुरू करते हैं। आज आप किस शिक्षा वीडियो या विषय पर काम करना चाहते हैं?','ram',1.05);if(stopped)return;await say('राम · मैनेजर','आप बोलकर जवाब दे सकते हैं। माइक से जवाब दें बटन दबाएँ, या नीचे संदेश लिखें।','ram',1.05);$('start').disabled=false}
+$('start').onclick=startMeeting;
+$('stop').onclick=()=>{stopped=true;meeting=false;if('speechSynthesis'in window)speechSynthesis.cancel();$('status').textContent='● मीटिंग समाप्त';$('start').disabled=false;add('सिस्टम','मीटिंग समाप्त कर दी गई।','staff')};
+async function send(){const q=$('message').value.trim();if(!q)return;$('message').value='';add('आप',q,'you');stopped=false;$('status').textContent='● टीम चर्चा कर रही है';await say('राम · मैनेजर','समझ गया। मैं टीम से इस पर शुरुआती राय लेता हूँ।','ram',1.05);
+await say('अर्जुन · रिसर्च','मैं इस विषय के ट्रेंड और ताज़ा स्रोत खोजने का काम लूँगा। असली रिसर्च के लिए ऑनलाइन स्रोत जोड़ने होंगे।','staff',0.88);
+await say('मोहन · वीडियो विश्लेषण','मैं वीडियो की शुरुआत, दर्शकों की रुचि और प्रस्तुति के तरीके का विश्लेषण करूँगा।','staff',1.12);
+await say('विवेक · फैक्ट चेकर','मैं दावों को आधिकारिक स्रोतों से जाँचने का काम करूँगा। बिना स्रोत देखे किसी तथ्य को सही घोषित नहीं करूँगा।','staff',0.94);
+await say('करण · स्क्रिप्ट एवं Flow','विषय और तथ्य तय होने के बाद मैं स्क्रिप्ट को लगभग दस-दस सेकंड के विजुअल दृश्यों में बाँटूँगा।','staff',1.18);
+await say('राम · मैनेजर','यह शुरुआती डेमो चर्चा थी। अब बताइए, वीडियो किस कक्षा, बोर्ड या विद्यार्थी समस्या पर बनाना है?','ram',1.05);$('status').textContent='● आपका जवाब सुनने के लिए तैयार';}
+$('send').onclick=send;$('message').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('इस पेज में ब्राउज़र माइक सपोर्ट उपलब्ध नहीं है। कीबोर्ड के माइक से बोलकर टेक्स्ट भेजें।');return}try{const r=new SR();r.lang='hi-IN';r.onresult=e=>{$('message').value=e.results[0][0].transcript};r.onerror=e=>alert('माइक पहचान में समस्या: '+(e.error||'unknown')+'. डाउनलोड की गई फाइल में Chrome की पाबंदी हो सकती है।');r.start()}catch(e){alert('माइक शुरू नहीं हो सका। इसे HTTPS वेबसाइट पर खोलने पर बेहतर काम कर सकता है।')}};
+</script></body></html>
